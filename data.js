@@ -175,6 +175,11 @@ const SITE_DATA = {
         title: "Szolgáltatások és árak",
         subtitle:
             "Nincs rejtett költség, éjszakai felár vagy vendéglétszámtól függő szorzó. Az alapárakat kizárólag a Budapest 50 km-es körzetén túli kiszállási távolság befolyásolja.",
+        subtitleLines: [
+            "Nincs rejtett költség, éjszakai felár vagy vendéglétszámtól függő szorzó.",
+            "Az alapárakat kizárólag a Budapest 50 km-es körzetén túli kiszállási távolság befolyásolja.",
+        ],
+        validity: "2027. január 1-től érvényes árak",
         items: [
             { name: "Esküvői szertartás magyar nyelven – HÉTKÖZNAP", note: "Bármely napszakban", price: "80.000 Ft", unit: "alapár" },
             { name: "Esküvői szertartás magyar nyelven – HÉTVÉGÉN", note: "Bármely napszakban", price: "100.000 Ft", unit: "irányár" },

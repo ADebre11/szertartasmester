@@ -172,14 +172,22 @@
 
     function renderPricing() {
         const p = SITE_DATA.pricing;
+        const subtitleHtml = Array.isArray(p.subtitleLines)
+            ? p.subtitleLines.map((line) => `<span class="pricing-sub-line">${line}</span>`).join("")
+            : p.subtitle;
         el("pricing-mount").innerHTML = `
             <div class="pricing-section section-pad">
                 <div class="container">
                     <div class="section-header">
                         <span class="eyebrow">${p.eyebrow}</span>
                         <h2 class="section-title">${p.title}</h2>
-                        <p class="section-subtitle">${p.subtitle}</p>
+                        <p class="section-subtitle">${subtitleHtml}</p>
                     </div>
+                    ${
+                        p.validity
+                            ? `<div class="pricing-validity-wrap"><span class="pricing-validity">✦ ${p.validity}</span></div>`
+                            : ""
+                    }
                     <div class="pricing-grid">
                         ${p.items
                             .map(
