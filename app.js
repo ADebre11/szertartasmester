@@ -170,8 +170,70 @@
         });
     }
 
+    function bindWeb3Form({ formId, botcheckId, btnId, statusId, subjectLabel, buildExtra }) {
+        const c = SITE_DATA.contact;
+        const b = SITE_DATA.brand;
+        const form = el(formId);
+        const submitBtn = el(btnId);
+        const status = el(statusId);
+        if (!form || !submitBtn || !status) return;
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (el(botcheckId) && el(botcheckId).checked) return;
+
+            const name = form.querySelector('[name="name"]').value.trim();
+            const contact = form.querySelector('[name="contact"]').value.trim();
+            const details = form.querySelector('[name="details"]').value.trim();
+            const origText = submitBtn.textContent;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Küldés folyamatban...";
+            status.className = "form-status";
+            status.textContent = "";
+
+            const extra = typeof buildExtra === "function" ? buildExtra(form) : {};
+            const payload = {
+                access_key: c.web3formsKey,
+                subject: `Szertartásmester.hu – ${subjectLabel} (${name})`,
+                from_name: `${name} – Szertartásmester.hu`,
+                Név: name,
+                Elérhetőség: contact,
+                ...extra,
+                Üzenet: details || "(Nem adott meg külön üzenetet)",
+            };
+            if (contact.includes("@")) {
+                payload.email = contact;
+                payload.replyto = contact;
+            }
+
+            try {
+                const res = await fetch("https://api.web3forms.com/submit", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Accept: "application/json" },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    form.reset();
+                    status.innerHTML = `Köszönöm, <strong>${name}</strong>! Az üzenetedet sikeresen továbbítottam, 24 órán belül kereslek!`;
+                    status.classList.add("visible");
+                } else {
+                    throw new Error(data.message || "Hiba történt a küldés során.");
+                }
+            } catch (_err) {
+                status.innerHTML = `Sajnos a küldés most nem sikerült. Kérlek, hívj közvetlenül a <strong><a href="${b.phoneHref}" style="text-decoration:underline;">${b.phone}</a></strong> számon, vagy írj az <a href="mailto:${b.email}" style="text-decoration:underline;">${b.email}</a> címre!`;
+                status.classList.add("visible", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = origText;
+            }
+        });
+    }
+
     function renderPricing() {
         const p = SITE_DATA.pricing;
+        const b = SITE_DATA.brand;
         const subtitleHtml = Array.isArray(p.subtitleLines)
             ? p.subtitleLines.map((line) => `<span class="pricing-sub-line">${line}</span>`).join("")
             : p.subtitle;
@@ -183,32 +245,53 @@
                         <h2 class="section-title">${p.title}</h2>
                         <p class="section-subtitle">${subtitleHtml}</p>
                     </div>
-                    ${
-                        p.validity
-                            ? `<div class="pricing-validity-wrap"><span class="pricing-validity">✦ ${p.validity}</span></div>`
-                            : ""
-                    }
-                    <div class="pricing-grid">
-                        ${p.items
-                            .map(
-                                (item) => `
-                            <div class="price-item ${item.featured ? "featured" : ""}">
-                                <div>
-                                    <div class="price-name">${item.name}</div>
-                                    <div class="price-note">${item.note}</div>
-                                </div>
-                                <div style="text-align:right;">
-                                    <div class="price-value">${item.price}</div>
-                                    <div class="price-note">${item.unit}</div>
-                                </div>
+                    <div class="pricing-quote-card">
+                        <div class="pricing-quote-info">
+                            <span class="pricing-validity">✦ ${p.ctaEyebrow}</span>
+                            <h3 class="pricing-quote-title">${p.ctaTitle}</h3>
+                            <p class="pricing-quote-desc">${p.ctaText}</p>
+                            <div class="pricing-topic-label">Választható szertartástípusok:</div>
+                            <div class="pricing-topic-chips">
+                                ${p.serviceTypes
+                                    .map(
+                                        (st, idx) =>
+                                            `<button type="button" class="pricing-topic-chip${idx === 0 ? " active" : ""}" data-type="${st}">${st}</button>`
+                                    )
+                                    .join("")}
                             </div>
-                        `
-                            )
-                            .join("")}
+                            <div class="pricing-direct-cta">
+                                <a href="${b.phoneHref}" class="btn btn-primary">☎ Hívj bizalommal: ${b.phone}</a>
+                            </div>
+                        </div>
+                        <div class="pricing-quote-form-wrap">
+                            <form id="pricing-quote-form">
+                                <input type="checkbox" id="pq-botcheck" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off" />
+                                <div class="form-group">
+                                    <label for="pq-name">Neved / Nevetek *</label>
+                                    <input id="pq-name" name="name" type="text" required placeholder="Pl. Anna és Peti" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="pq-contact">Telefonszám vagy E-mail *</label>
+                                    <input id="pq-contact" name="contact" type="text" required placeholder="+36 30 ... vagy nev@gmail.com" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="pq-type">Szertartás típusa</label>
+                                    <select id="pq-type" name="serviceType">
+                                        ${p.serviceTypes.map((st) => `<option value="${st}">${st}</option>`).join("")}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pq-details">Dátum, helyszín, hangosítás és elképzelések</label>
+                                    <textarea id="pq-details" name="details" rows="3" placeholder="Pl. 2027. június 12., Szentendre, hangosításra is szükségünk lenne..."></textarea>
+                                </div>
+                                <button type="submit" id="pq-submit-btn" class="btn btn-primary" style="width:100%;">Egyedi árajánlatot kérek →</button>
+                                <div id="pq-status" class="form-status" role="status" aria-live="polite"></div>
+                            </form>
+                        </div>
                     </div>
                     <div class="included-box">
                         <div>
-                            <span class="included-kicker">Minden alapár tartalmazza</span>
+                            <span class="included-kicker">${p.includedKicker || "Minden szertartás tartalmazza"}</span>
                             <h3 style="font-family:var(--font-serif);margin:0;font-size:1.45rem;">Gondtalan előkészület és ajándék kellékek</h3>
                             <ul class="included-list">
                                 ${p.included.map((inc) => `<li><span class="check-icon">✓</span><span>${inc}</span></li>`).join("")}
@@ -221,6 +304,30 @@
                 </div>
             </div>
         `;
+
+        const typeSelect = el("pq-type");
+        const chips = document.querySelectorAll(".pricing-topic-chip");
+        chips.forEach((chip) => {
+            chip.addEventListener("click", () => {
+                typeSelect.value = chip.dataset.type;
+                chips.forEach((c) => c.classList.toggle("active", c === chip));
+                el("pq-name").focus();
+            });
+        });
+        typeSelect.addEventListener("change", () => {
+            chips.forEach((c) => c.classList.toggle("active", c.dataset.type === typeSelect.value));
+        });
+
+        bindWeb3Form({
+            formId: "pricing-quote-form",
+            botcheckId: "pq-botcheck",
+            btnId: "pq-submit-btn",
+            statusId: "pq-status",
+            subjectLabel: "Egyedi árajánlatkérés",
+            buildExtra: (form) => ({
+                "Szertartás típusa": form.querySelector('[name="serviceType"]').value,
+            }),
+        });
     }
 
     function renderReferences() {
@@ -446,58 +553,12 @@
             </div>
         `;
 
-        const form = el("inquiry-form");
-        const submitBtn = el("inquiry-submit-btn");
-        const status = el("form-status");
-
-        form.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            if (el("inq-botcheck").checked) return;
-
-            const name = el("inq-name").value.trim();
-            const contact = el("inq-contact").value.trim();
-            const details = el("inq-details").value.trim();
-            const origText = submitBtn.textContent;
-
-            submitBtn.disabled = true;
-            submitBtn.textContent = "Küldés folyamatban...";
-            status.className = "form-status";
-            status.textContent = "";
-
-            const payload = {
-                access_key: c.web3formsKey,
-                subject: `Szertartásmester.hu – Új ajánlatkérés (${name})`,
-                from_name: `${name} – Szertartásmester.hu`,
-                Név: name,
-                Elérhetőség: contact,
-                Üzenet: details || "(Nem adott meg külön üzenetet)",
-            };
-            if (contact.includes("@")) {
-                payload.email = contact;
-                payload.replyto = contact;
-            }
-
-            try {
-                const res = await fetch("https://api.web3forms.com/submit", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", Accept: "application/json" },
-                    body: JSON.stringify(payload),
-                });
-                const data = await res.json();
-                if (res.ok && data.success) {
-                    form.reset();
-                    status.innerHTML = `Köszönöm, <strong>${name}</strong>! Az üzenetedet sikeresen továbbítottam, 24 órán belül kereslek!`;
-                    status.classList.add("visible");
-                } else {
-                    throw new Error(data.message || "Hiba történt a küldés során.");
-                }
-            } catch (_err) {
-                status.innerHTML = `Sajnos a küldés most nem sikerült. Kérlek, hívj közvetlenül a <strong><a href="${b.phoneHref}" style="text-decoration:underline;">${b.phone}</a></strong> számon, vagy írj az <a href="mailto:${b.email}" style="text-decoration:underline;">${b.email}</a> címre!`;
-                status.classList.add("visible", "error");
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = origText;
-            }
+        bindWeb3Form({
+            formId: "inquiry-form",
+            botcheckId: "inq-botcheck",
+            btnId: "inquiry-submit-btn",
+            statusId: "form-status",
+            subjectLabel: "Új ajánlatkérés",
         });
     }
 

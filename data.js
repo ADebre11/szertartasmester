@@ -171,24 +171,26 @@ const SITE_DATA = {
         },
     ],
     pricing: {
-        eyebrow: "Átlátható díjazás",
-        title: "Szolgáltatások és árak",
+        eyebrow: "Személyre szabott csomagajánlatok",
+        title: "Szolgáltatások és árajánlat",
         subtitle:
-            "Nincs rejtett költség, éjszakai felár vagy vendéglétszámtól függő szorzó. Az alapárakat kizárólag a Budapest 50 km-es körzetén túli kiszállási távolság befolyásolja.",
+            "Nincs rejtett költség, éjszakai felár vagy vendéglétszámtól függő szorzó. Új csomagajánlataim hamarosan érkeznek – addig kérjétek egyedi, pontos árajánlatomat!",
         subtitleLines: [
             "Nincs rejtett költség, éjszakai felár vagy vendéglétszámtól függő szorzó.",
-            "Az alapárakat kizárólag a Budapest 50 km-es körzetén túli kiszállási távolság befolyásolja.",
+            "Új csomagajánlataim hamarosan érkeznek – addig kérjétek egyedi, pontos árajánlatomat!",
         ],
-        validity: "2027. január 1-től érvényes árak",
-        items: [
-            { name: "Esküvői szertartás magyar nyelven – HÉTKÖZNAP", note: "Bármely napszakban", price: "80.000 Ft", unit: "alapár" },
-            { name: "Esküvői szertartás magyar nyelven – HÉTVÉGÉN", note: "Bármely napszakban", price: "100.000 Ft", unit: "irányár" },
-            { name: "Esküvői szertartás magyar nyelven – KIEMELT ÜNNEPNAPON", note: "Bármely napszakban", price: "120.000 Ft", unit: "irányár" },
-            { name: "KÉTNYELVŰ esküvői szertartás (Magyar & Angol)", note: "Tolmács nélkül – hétköznap, hétvégén vagy ünnepnapon", price: "150.000 Ft", unit: "irányár" },
-            { name: "Házassági évforduló / Fogadalom megújítás", note: "Személyre szabott ünnepi ceremónia", price: "50.000 Ft", unit: "fix" },
-            { name: "Névadó szertartás, gyermekköszöntő", note: "Emléklappal és szimbolikus rituálékkal", price: "50.000 Ft", unit: "fix" },
-            { name: "Szertartás hangosítás", note: "Igény esetén biztosítva", price: "20.000 Ft", unit: "opcionális" },
+        ctaEyebrow: "Egyedi ajánlatkérés",
+        ctaTitle: "Kérd egyedi, személyre szabott árajánlatomat most!",
+        ctaText:
+            "Írjátok meg a tervezett esemény főbb adatait az űrlapon, és hamarosan jelentkezem a kifejezetten Rátok szabott csomagajánlattal.",
+        serviceTypes: [
+            "Esküvői szertartás (magyar nyelven)",
+            "Kétnyelvű esküvői szertartás (Magyar & Angol)",
+            "Házassági évforduló / Fogadalom megújítás",
+            "Névadó szertartás, gyermekköszöntő",
+            "Egyéb / Egyedi elképzelés",
         ],
+        includedKicker: "Minden szertartás tartalmazza",
         included: [
             "Korlátlan számú előzetes egyeztetés",
             "Budapesten és 50 km-es körzetén belül a kiszállási díj",
