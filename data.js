@@ -718,7 +718,7 @@ const SITE_DATA = {
         title: "Beszéljünk a Nagy Napotokról",
         subtitle:
             "„A tökéletes szertartás nem rólam szól, hanem rólatok – rólatok, a ti történetetekről.”",
-        web3formsKey: "60beb71c-f73d-4e75-b0ea-2914abf7e1b5",
+        web3formsKey: "fda0257f-d9d9-4d90-a172-ec6c9c1e9af7",
     },
     legal: {
         impresszum: [
